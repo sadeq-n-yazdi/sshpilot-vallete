@@ -3,7 +3,7 @@
 # Supply-chain tool versions are pinned here and mirrored in the workflows, so
 # a local run and a CI run scan with exactly the same tool. An unpinned scanner
 # is an unpinned dependency.
-GOVULNCHECK_VERSION ?= v1.6.0
+GOVULNCHECK_VERSION ?= v1.11.0
 CYCLONEDX_GOMOD_VERSION ?= v1.10.0
 
 # Output directory for release artifacts (binary, SBOM, checksums).

@@ -20,7 +20,7 @@
 # plus GOTOOLCHAIN=local means a mismatch fails loudly instead of silently
 # auto-downloading a different compiler mid-build (which would break byte-for-
 # byte reproducibility).
-FROM golang:1.26.5-bookworm AS builder
+FROM golang:1.27.5-bookworm AS builder
 
 ENV CGO_ENABLED=0 \
     GOTOOLCHAIN=local \

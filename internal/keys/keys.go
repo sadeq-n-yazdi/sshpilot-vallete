@@ -3,6 +3,8 @@ package keys
 import (
 	"bytes"
 	"crypto/rsa"
+	"encoding/base64"
+	"math/big"
 	"strings"
 
 	"golang.org/x/crypto/ssh"
@@ -89,6 +91,9 @@ func Parse(raw []byte) (ParsedKey, error) {
 func parseKeyLine(line []byte) (ParsedKey, error) {
 	pub, comment, options, rest, err := ssh.ParseAuthorizedKey(line)
 	if err != nil {
+		if isDSA(line) {
+			return ParsedKey{}, ErrUnsupportedAlgorithm
+		}
 		return ParsedKey{}, ErrMalformed
 	}
 	if len(options) > 0 {
@@ -98,6 +103,25 @@ func parseKeyLine(line []byte) (ParsedKey, error) {
 		return ParsedKey{}, ErrMultipleKeys
 	}
 	return finalize(pub, comment)
+}
+
+// isDSA reports whether line holds a well-formed ssh-dss key. x/crypto no
+// longer parses ssh-dss, so without this check such a key reads as malformed.
+func isDSA(line []byte) bool {
+	f := bytes.Fields(line)
+	if len(f) < 2 || string(f[0]) != "ssh-dss" {
+		return false
+	}
+	wire, err := base64.StdEncoding.DecodeString(string(f[1]))
+	if err != nil {
+		return false
+	}
+	var w struct {
+		Name       string
+		P, Q, G, Y *big.Int
+		Rest       []byte `ssh:"rest"`
+	}
+	return ssh.Unmarshal(wire, &w) == nil && w.Name == "ssh-dss"
 }
 
 // finalize applies the algorithm allowlist, strength check, and normalization

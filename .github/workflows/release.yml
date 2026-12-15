@@ -22,7 +22,7 @@ env:
   # the dominant input to build reproducibility, and go.mod pins the same
   # version so local and CI builds use one compiler. check-latest is
   # deliberately absent -- it would re-introduce the float this pin removes.
-  GO_VERSION: "1.26.5"
+  GO_VERSION: "1.27.5"
 
 jobs:
   release:

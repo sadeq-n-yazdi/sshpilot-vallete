@@ -35,7 +35,7 @@ func TestParseRejectsWeakRSA(t *testing.T) {
 
 func TestParseRejectsUnsupportedAlgorithms(t *testing.T) {
 	t.Run("ssh-dss", func(t *testing.T) {
-		line := ssh.MarshalAuthorizedKey(dsaPublicKey(t))
+		line := dsaKeyLine(t)
 		_, err := Parse(line)
 		if !errors.Is(err, ErrUnsupportedAlgorithm) {
 			t.Fatalf("err = %v, want ErrUnsupportedAlgorithm", err)
