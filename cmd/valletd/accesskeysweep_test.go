@@ -406,7 +406,7 @@ func TestRunStartsTheAccessKeyGraceSweep(t *testing.T) {
 		t.Fatalf("signal self: %v", err)
 	}
 	select {
-	case <-done:
+	case <-done: //nolint:errcheck // only that run returns is under test
 	case <-time.After(30 * time.Second):
 		t.Fatalf("valletd did not shut down after SIGTERM.\nlogs:\n%s", logs.String())
 	}
