@@ -5,6 +5,7 @@ import (
 	"crypto/ed25519"
 	"crypto/elliptic"
 	"crypto/rand"
+	"encoding/base64"
 	"errors"
 	"math/big"
 	"strconv"
@@ -21,11 +22,10 @@ func ecdsaFixtureP256(t testing.TB) fixture {
 	return ecdsaFixture(t, elliptic.P256(), domain.AlgECDSA256, 256)
 }
 
-// dsaPublicKey hand-marshals an ssh-dss key with parameters that satisfy
-// x/crypto's structural checks (1024-bit P, 160-bit Q) without pulling in the
-// deprecated crypto/dsa package. The key is not cryptographically meaningful;
-// it exists only to be rejected by the algorithm allowlist.
-func dsaPublicKey(t *testing.T) ssh.PublicKey {
+// dsaKeyLine builds an ssh-dss authorized_keys line by hand (1024-bit P,
+// 160-bit Q), because x/crypto no longer parses ssh-dss keys. The key is not
+// cryptographically meaningful; it exists only to be rejected.
+func dsaKeyLine(t *testing.T) []byte {
 	t.Helper()
 	p := new(big.Int).Lsh(big.NewInt(1), 1023) // 1024-bit
 	q := new(big.Int).Lsh(big.NewInt(1), 159)  // 160-bit
@@ -34,14 +34,7 @@ func dsaPublicKey(t *testing.T) ssh.PublicKey {
 		P, Q, G *big.Int
 		Y       *big.Int
 	}{"ssh-dss", p, q, big.NewInt(2), big.NewInt(3)})
-	pub, err := ssh.ParsePublicKey(wire)
-	if err != nil {
-		t.Fatalf("parse ssh-dss: %v", err)
-	}
-	if pub.Type() != "ssh-dss" {
-		t.Fatalf("type = %q, want ssh-dss", pub.Type())
-	}
-	return pub
+	return []byte("ssh-dss " + base64.StdEncoding.EncodeToString(wire) + "\n")
 }
 
 // certificate builds a signed SSH user certificate whose Type is a

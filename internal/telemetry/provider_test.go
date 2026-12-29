@@ -115,7 +115,7 @@ func TestShutdownWithAnUnreachableExporterDoesNotHang(t *testing.T) {
 	go func() { done <- p.Shutdown(ctx) }()
 
 	select {
-	case <-done:
+	case <-done: //nolint:errcheck // any result is acceptable, see below
 		// Any result is acceptable: a flush that failed against a dead
 		// collector is not a failed shutdown. Returning at all is the point.
 	case <-time.After(10 * time.Second):

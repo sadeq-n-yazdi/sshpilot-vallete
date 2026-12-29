@@ -517,7 +517,7 @@ func TestRunItselfReachesTheAccessGate(t *testing.T) {
 		if err := syscall.Kill(os.Getpid(), syscall.SIGTERM); err != nil {
 			t.Errorf("signal self: %v", err)
 		}
-		<-done
+		<-done //nolint:errcheck // wait for run to stop; the test fails below anyway
 		t.Fatalf("run started serving without ever ruling on the access key pepper; "+
 			"the gate is constructed somewhere run does not call.\nlogs:\n%s", logs.String())
 	}

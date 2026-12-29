@@ -21,7 +21,7 @@ This page takes you from an empty directory to a published `authorized_keys` bod
 
 ## Prerequisites
 
-- **Go 1.26** (the module's `go` directive is 1.26; the release image builds with `golang:1.26.5-bookworm`) — only needed for Path B.
+- **Go 1.27.5** (the module's `go` directive is 1.27.5; the release image builds with `golang:1.27.5-bookworm`) — only needed for Path B.
 - **Docker** with Compose v2 — only needed for Path A.
 - `curl` and `jq` for following along.
 - An SSH public key to publish. If you do not have one: `ssh-keygen -t ed25519 -C alice@laptop -f ./id_ed25519 -N ''`.
